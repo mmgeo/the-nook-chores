@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #f8fafc; }
+#root { min-height: 100vh; }
+
+/* FullCalendar overrides */
+.fc .fc-toolbar-title { font-size: 1.125rem; font-weight: 600; }
+.fc .fc-button-primary { background-color: #6366f1 !important; border-color: #6366f1 !important; }
+.fc .fc-button-primary:hover { background-color: #4f46e5 !important; border-color: #4f46e5 !important; }
+.fc .fc-daygrid-event { border-radius: 4px; padding: 1px 4px; font-size: 0.75rem; cursor: pointer; }
+.fc .fc-event.completed-event { opacity: 0.5; text-decoration: line-through; }
+.fc-event-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

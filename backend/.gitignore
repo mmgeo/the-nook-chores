@@ -1,0 +1,31 @@
+# Logs
+log/
+
+# Temp files
+tmp/
+*.swp
+*~
+
+# Database
+/storage/*.sqlite3
+/storage/*.sqlite3-journal
+/storage/*.sqlite3-shm
+/storage/*.sqlite3-wal
+/db/*.sqlite3
+/db/*.sqlite3-journal
+
+# Secrets
+config/credentials/*.key
+config/master.key
+.env
+
+# Bundler
+/.bundle
+/vendor/bundle
+
+# Node
+node_modules/
+
+# Build
+/public/assets
+/public/packs
