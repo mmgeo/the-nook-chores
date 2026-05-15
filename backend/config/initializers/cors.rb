@@ -8,8 +8,7 @@
 Rails.application.config.middleware.insert_before 0, Rack::Cors do
   allow do
     origins "http://localhost:5173", "http://localhost:3000",
-            /\Ahttps?:\/\/.*\.bluehost\.com\z/,
-            ENV["FRONTEND_URL"].presence || "http://localhost:5173"
+            "https://thenookchore.store", "https://www.thenookchore.store"
 
     resource "*",
       headers: :any,
