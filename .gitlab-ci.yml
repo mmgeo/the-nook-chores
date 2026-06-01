@@ -1,0 +1,58 @@
+stages:
+  - lint
+  - test
+  - build
+  - deploy
+
+variables:
+  NODE_ENV: production
+
+cache:
+  paths:
+    - frontend/node_modules/
+    - backend/vendor/bundle/
+
+backend_lint:
+  stage: lint
+  image: ruby:3.3
+  script:
+    - cd backend
+    - bundle install --jobs=4 --retry=3
+    - bin/brakeman --no-pager
+    - bin/bundler-audit
+    - bin/rubocop -f simple
+
+backend_test:
+  stage: test
+  image: ruby:3.3
+  script:
+    - cd backend
+    - bundle install --jobs=4 --retry=3
+    - bundle exec rails db:test:prepare
+    - bundle exec rails test
+  artifacts:
+    when: always
+    paths:
+      - backend/test-results.xml
+
+frontend_build:
+  stage: build
+  image: node:20
+  script:
+    - cd frontend
+    - npm ci
+    - npm run build
+  artifacts:
+    when: always
+    paths:
+      - frontend/dist/
+
+deploy:
+  stage: deploy
+  image: bitnami/kubectl:latest
+  script:
+    - echo "$KUBE_CONFIG_DATA" | base64 -d > kubeconfig
+    - export KUBECONFIG=$PWD/kubeconfig
+    - kubectl apply -f k8s/
+  only:
+    - main

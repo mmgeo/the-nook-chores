@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_14_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_29_000002) do
   create_table "chore_occurrences", force: :cascade do |t|
     t.integer "chore_id", null: false
     t.datetime "completed_at"
@@ -39,6 +39,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_14_000003) do
     t.string "title", null: false
     t.datetime "updated_at", null: false
     t.index ["team_member_id"], name: "index_chores_on_team_member_id"
+  end
+
+  create_table "incident_analyses", force: :cascade do |t|
+    t.text "analysis_text", null: false
+    t.datetime "created_at", null: false
+    t.text "prompt", null: false
+    t.text "recommended_actions", null: false
+    t.text "root_cause", null: false
+    t.text "source_logs", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_incident_analyses_on_created_at"
+  end
+
+  create_table "log_entries", force: :cascade do |t|
+    t.text "content", null: false
+    t.datetime "created_at", null: false
+    t.string "severity", default: "info", null: false
+    t.string "source", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_log_entries_on_created_at"
+    t.index ["severity"], name: "index_log_entries_on_severity"
   end
 
   create_table "team_members", force: :cascade do |t|

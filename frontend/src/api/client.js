@@ -1,9 +1,12 @@
 import axios from "axios";
 
-const isProd = import.meta.env.PROD;
-const baseURL = isProd
-  ? "https://the-nook-chores.onrender.com/api"
-  : "http://localhost:3001/api";
+// Allow build-time override via Vite env `VITE_API_BASE_URL`.
+// Fallbacks:
+// - production without override -> use relative `/api` so nginx proxy works
+// - development -> use localhost:3001
+const viteBase = import.meta.env.VITE_API_BASE_URL;
+const isDev = !import.meta.env.PROD;
+const baseURL = viteBase || (isDev ? "http://localhost:3001/api" : "/api");
 
 const client = axios.create({
   baseURL,

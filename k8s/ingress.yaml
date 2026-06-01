@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: incident-analyzer-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$1
+spec:
+  rules:
+    - host: incident-analyzer.local
+      http:
+        paths:
+          - path: /api(/|$)(.*)
+            pathType: Prefix
+            backend:
+              service:
+                name: incident-analyzer-backend-service
+                port:
+                  number: 3001
+          - path: /(.*)
+            pathType: Prefix
+            backend:
+              service:
+                name: incident-analyzer-frontend-service
+                port:
+                  number: 80

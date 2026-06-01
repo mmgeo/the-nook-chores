@@ -39,22 +39,26 @@ RUN apt-get update -qq && \
 COPY vendor/* ./vendor/
 COPY Gemfile Gemfile.lock ./
 
-RUN bundle install && \
-    rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git && \
-    # -j 1 disable parallel compilation to avoid a QEMU bug: https://github.com/rails/bootsnap/issues/495
-    bundle exec bootsnap precompile -j 1 --gemfile
+# Ensure the lockfile includes the current build platform (aarch64) so
+# `bundle install` can run inside ARM-based build environments (e.g., Docker
+# on Apple Silicon or Windows WSL with ARM emulation).
+RUN bundle lock --add-platform aarch64-linux || true && \
+    bundle install && \
+    rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git
 
 # Copy application code
 COPY . .
 
-# Precompile bootsnap code for faster boot times.
+# Ensure the lockfile still supports the current build platform after the
+# application code copy, and then precompile bootsnap code for faster boot.
 # -j 1 disable parallel compilation to avoid a QEMU bug: https://github.com/rails/bootsnap/issues/495
-RUN bundle exec bootsnap precompile -j 1 app/ lib/
+RUN bundle lock --add-platform aarch64-linux || true && \
+    bundle exec bootsnap precompile -j 1 app/ lib/
 
-# Adjust binfiles to be executable on Linux
+# Adjust binfiles to be executable on Linux and normalize Ruby shebangs
 RUN chmod +x bin/* && \
-    sed -i "s/\r$//g" bin/* && \
-    sed -i 's/ruby\.exe$/ruby/' bin/*
+    find bin -type f -exec sed -i 's/\r$//g' {} + && \
+    find bin -type f -exec sed -i 's/ruby\.exe/ruby/g' {} +
 
 
 

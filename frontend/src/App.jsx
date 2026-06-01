@@ -1,11 +1,13 @@
 import { useState } from "react";
 import CalendarPage from "./pages/CalendarPage";
 import TeamMembersPage from "./pages/TeamMembersPage";
+import IncidentAnalyzerPage from "./pages/IncidentAnalyzerPage";
 import "./index.css";
 
 const NAV_ITEMS = [
   { key: "calendar", label: "Calendar" },
   { key: "team", label: "Team Members" },
+  { key: "analyzer", label: "Incident Analyzer" },
 ];
 
 export default function App() {
@@ -39,6 +41,7 @@ export default function App() {
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 py-4">
         {page === "calendar" && <CalendarPage />}
         {page === "team" && <TeamMembersPage />}
+        {page === "analyzer" && <IncidentAnalyzerPage />}
       </main>
     </div>
   );

@@ -1,1 +1,5 @@
 .claude/
+
+# Local environment secrets
+.env
+frontend/prod.env

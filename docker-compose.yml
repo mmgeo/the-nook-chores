@@ -1,0 +1,38 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: incident-analyzer-backend:local
+    ports:
+      - 3001:3001
+    env_file:
+      - ./frontend/prod.env
+    environment:
+      - RAILS_ENV=development
+      - PORT=3001
+      - RAILS_LOG_TO_STDOUT=true
+    # Ensure the Rails server binds to 0.0.0.0 so other containers can reach it
+    command: ["./bin/rails", "server", "-b", "0.0.0.0", "-p", "3001"]
+    volumes:
+      - ./backend:/rails:cached
+      - backend_storage:/rails/storage
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: incident-analyzer-frontend:local
+    ports:
+      - 8080:80
+    environment:
+      - API_BASE_URL=http://backend:3001/api
+    depends_on:
+      - backend
+
+volumes:
+  backend_storage:
+
+# Optional: use a .env file in the repo root to provide CLAUDE_API_KEY
+# Create a file named `.env` with the line:
+# CLAUDE_API_KEY=your_claude_api_key
